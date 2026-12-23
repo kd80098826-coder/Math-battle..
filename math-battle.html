@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090f22">
+<title>Math Battle</title>
+<style>
+:root{--bg:#090f22;--panel:#121c38;--panel2:#19264a;--line:#2a3965;--txt:#f4f7ff;--muted:#a8b5d5;--blue:#55a7ff;--cyan:#35e0d0;--gold:#ffcc66;--green:#50dc91;--red:#ff6e82}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#1a2c59 0,#090f22 48%);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:18px 14px 40px}.top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 20px}.brand{font-size:24px;font-weight:900;letter-spacing:.4px}.brand span{color:var(--cyan)}.pill{border:1px solid var(--line);background:#111b35;padding:8px 12px;border-radius:30px;color:var(--muted);font-size:12px}
+h1{font-size:29px;margin:8px 0}p{color:var(--muted);line-height:1.5;margin:6px 0 16px}.card{background:linear-gradient(145deg,rgba(25,38,74,.96),rgba(16,25,51,.96));border:1px solid var(--line);border-radius:20px;padding:17px;margin:13px 0;box-shadow:0 12px 35px #0003}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#0d1730;border:1px solid var(--line);border-radius:14px;padding:13px}.stat b{font-size:24px;display:block}.stat small{color:var(--muted)}
+button,select,input{font:inherit}button{border:0;cursor:pointer;color:#071329;font-weight:800;border-radius:13px;padding:13px 15px;background:linear-gradient(100deg,var(--cyan),var(--blue));width:100%;margin-top:9px}
+button.secondary{background:#202f56;color:var(--txt);border:1px solid #344775}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:9px}.row>*{flex:1}.label{font-size:13px;color:var(--muted);display:block;margin:12px 0 6px}
+select,input{width:100%;padding:12px;border-radius:11px;background:#0b1530;border:1px solid var(--line);color:var(--txt)}
+.ops{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.op{background:#0b1530;color:var(--txt);border:1px solid var(--line);padding:12px}.op.active{border-color:var(--cyan);background:#15394a;color:#bffff6}
+.hidden{display:none!important}.question{font-size:36px;text-align:center;font-weight:900;padding:24px 5px}.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.answers button{margin:0;background:#0c1732;color:var(--txt);border:1px solid var(--line);font-size:20px}.answers button:active{transform:scale(.98)}
+.timerbar{height:9px;background:#0a142b;border-radius:20px;overflow:hidden;margin:10px 0}.timerfill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));width:100%;transition:width .2s}
+.feedback{text-align:center;min-height:26px;font-weight:700;margin-top:12px}.good{color:var(--green)}.bad{color:var(--red)}.muted{color:var(--muted);font-size:13px}.sectiontitle{font-size:17px;font-weight:800;margin:0 0 10px}.foot{text-align:center;color:#7f8eaf;font-size:12px;margin-top:25px}
+@media(max-width:420px){.brand{font-size:21px}h1{font-size:25px}.question{font-size:31px}.wrap{padding:13px 11px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">MATH <span>BATTLE</span></div><div class="pill">⚡ THINK FAST · PLAY SMART</div></header>
+<section id="home">
+  <h1>दिमाग की रफ्तार दिखाओ!</h1><p>सही जवाब चुनो, अपना स्कोर बढ़ाओ और अपना रिकॉर्ड बनाओ।</p>
+  <div class="card"><div class="sectiontitle">🏆 तुम्हारी प्रोफाइल</div><div class="grid">
+    <div class="stat"><b id="best">0</b><small>Highest score</small></div>
+    <div class="stat"><b id="played">0</b><small>कुल मैच</small></div>
+    <div class="stat"><b id="accuracy">0%</b><small>Accuracy</small></div>
+    <div class="stat"><b id="wins">0</b><small>जीते हुए मैच</small></div>
+  </div></div>
+  <div class="card"><div class="sectiontitle">🎯 अपना मैच सेट करो</div>
+    <span class="label">कौन-से सवाल चाहिए? (एक या ज्यादा चुनो)</span>
+    <div class="ops">
+      <button class="op active" data-op="add">➕ Addition</button><button class="op active" data-op="sub">➖ Subtraction</button>
+      <button class="op active" data-op="mul">✖️ Multiplication</button><button class="op active" data-op="div">➗ Division</button>
+    </div>
+    <div class="row"><div><span class="label">मैच का समय</span><select id="duration"><option value="30">30 सेकंड</option><option value="60" selected>1 मिनट</option><option value="120">2 मिनट</option></select></div>
+    <div><span class="label">कठिनाई</span><select id="level"><option value="easy">आसान</option><option value="medium" selected>मध्यम</option><option value="hard">मुश्किल</option></select></div></div>
+    <button id="start">🚀 Offline Solo शुरू करो</button>
+  </div>
+  <div class="card"><div class="sectiontitle">🌐 Multiplayer</div><p>Online Random Battle और Friend Invite के लिए असली सर्वर/डेटाबेस जोड़ना बाकी है। अभी ये बटन मैच शुरू नहीं करेंगे, ताकि नकली ऑनलाइन मुकाबला न दिखे।</p>
+    <div class="row"><button class="secondary" id="online">Online Battle</button><button class="secondary" id="friend">Friend Invite</button></div><div id="onlineNote" class="feedback muted"></div>
+  </div>
+</section>
+<section id="game" class="hidden">
+  <div class="row"><div class="pill">⭐ Score: <b id="score">0</b></div><div class="pill" style="text-align:right">⏱ <b id="time">60</b>s</div></div>
+  <div class="timerbar"><div class="timerfill" id="timerfill"></div></div>
+  <div class="card"><div class="muted" style="text-align:center">सही जवाब पर टैप करो</div><div class="question" id="question">12 + 8 = ?</div><div class="answers" id="answers"></div><div class="feedback" id="feedback"></div></div>
+  <button class="secondary" id="quit">मैच छोड़ें</button>
+</section>
+<section id="result" class="hidden">
+  <div class="card" style="text-align:center"><div style="font-size:44px">🏁</div><h1>मैच पूरा हुआ!</h1><div class="muted">तुम्हारा स्कोर</div><div style="font-size:54px;font-weight:900;color:var(--cyan)" id="finalScore">0</div><div id="resultText"></div>
+    <div class="grid" style="text-align:left;margin-top:18px"><div class="stat"><b id="rightCount">0</b><small>सही जवाब</small></div><div class="stat"><b id="wrongCount">0</b><small>गलत जवाब</small></div></div>
+    <button id="again">फिर से खेलो</button><button class="secondary" id="back">Home पर जाओ</button>
+  </div>
+</section>
+<div class="foot">Math Battle · Offline prototype · तुम्हारा स्कोर इसी डिवाइस में सेव होता है</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let selected=new Set(['add','sub','mul','div']),score=0,right=0,wrong=0,left=60,total=60,tick=null,answer=0,locked=false;
+const get=(k,d=0)=>Number(localStorage.getItem('mb_'+k)||d),set=(k,v)=>localStorage.setItem('mb_'+k,v);
+function profile(){ $('best').textContent=get('best');$('played').textContent=get('played');$('wins').textContent=get('wins');let r=get('right'),w=get('wrong');$('accuracy').textContent=(r+w?Math.round(r/(r+w)*100):0)+'%';}
+document.querySelectorAll('.op').forEach(b=>b.onclick=()=>{let k=b.dataset.op;if(selected.has(k)){if(selected.size===1)return;selected.delete(k);b.classList.remove('active')}else{selected.add(k);b.classList.add('active')}});
+function rand(n){return Math.floor(Math.random()*n)}
+function makeQuestion(){
+ let ops=[...selected],op=ops[rand(ops.length)],lv=$('level').value,a,b,q;
+ let max=lv==='easy'?12:lv==='medium'?30:100;
+ if(op==='add'){a=rand(max)+1;b=rand(max)+1;answer=a+b;q=`${a} + ${b} = ?`}
+ if(op==='sub'){a=rand(max)+1;b=rand(a)+1;answer=a-b;q=`${a} − ${b} = ?`}
+ if(op==='mul'){let m=lv==='easy'?10:lv==='medium'?15:25;a=rand(m)+2;b=rand(m)+2;answer=a*b;q=`${a} × ${b} = ?`}
+ if(op==='div'){b=rand(lv==='easy'?10:lv==='medium'?15:25)+2;answer=rand(lv==='easy'?10:lv==='medium'?15:25)+1;a=b*answer;q=`${a} ÷ ${b} = ?`}
+ $('question').textContent=q;let opts=new Set([answer]);while(opts.size<4){let delta=rand( Math.max(8,Math.abs(answer)*.25+5))+1;let val=answer+(rand(2)?delta:-delta);if(val>=0)opts.add(val)}
+ let arr=[...opts].sort(()=>Math.random()-.5);$('answers').innerHTML='';arr.forEach(v=>{let btn=document.createElement('button');btn.textContent=v;btn.onclick=()=>choose(v);$('answers').appendChild(btn)});
+ locked=false;$('feedback').textContent='';
+}
+function choose(v){if(locked)return;locked=true;let ok=v===answer;if(ok){score+=10;right++;$('feedback').textContent='सही जवाब! +10';$('feedback').className='feedback good'}else{wrong++;$('feedback').textContent='गलत जवाब — सही जवाब '+answer;$('feedback').className='feedback bad'}$('score').textContent=score;[...$('answers').children].forEach(b=>b.disabled=true);setTimeout(()=>{if(left>0)makeQuestion()},450)}
+function start(){if(!selected.size)return;score=right=wrong=0;total=left=Number($('duration').value);$('score').textContent='0';$('time').textContent=left;$('home').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');makeQuestion();clearInterval(tick);tick=setInterval(()=>{left--;$('time').textContent=left;$('timerfill').style.width=(left/total*100)+'%';if(left<=0)finish()},1000)}
+function finish(){clearInterval(tick);$('game').classList.add('hidden');$('result').classList.remove('hidden');$('finalScore').textContent=score;$('rightCount').textContent=right;$('wrongCount').textContent=wrong;$('resultText').textContent=right>=wrong?'अच्छा खेला! अपनी प्रैक्टिस जारी रखो।':'अच्छी कोशिश! अगली बार और बेहतर होगा।';set('played',get('played')+1);if(score>get('best'))set('best',score);if(right>wrong)set('wins',get('wins')+1);set('right',get('right')+right);set('wrong',get('wrong')+wrong);profile()}
+$('start').onclick=start;$('quit').onclick=finish;$('again').onclick=start;$('back').onclick=()=>{$('result').classList.add('hidden');$('home').classList.remove('hidden');profile()};
+$('online').onclick=()=>{$('onlineNote').textContent='Online Battle अभी उपलब्ध नहीं है — इसके लिए multiplayer server जोड़ना होगा।'};
+$('friend').onclick=()=>{$('onlineNote').textContent='Friend Invite अभी उपलब्ध नहीं है — इसके लिए room और invite server जोड़ना होगा।'};
+profile();
+</script></body></html>
